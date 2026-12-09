@@ -160,7 +160,7 @@ EOF
                     sh """
                       docker rm -f zap-${BUILD_NUMBER} 2>/dev/null || true
                       docker run --name zap-${BUILD_NUMBER} --network ${NET} ghcr.io/zaproxy/zaproxy:stable \
-                        bash -c "mkdir -p /zap/wrk && ${zapScript} -t ${ZAP_TARGET} -m 1 -r zap-report.html -J zap-report.json -I" || true
+                        bash -c "mkdir -p /zap/wrk && ${zapScript} -t ${ZAP_TARGET} -m 1 -z '-config scanner.maxScanDurationInMins=5 -config scanner.maxRuleDurationInMins=1' -r zap-report.html -J zap-report.json -I" || true
                       docker cp zap-${BUILD_NUMBER}:/zap/wrk/zap-report.html reports/ || true
                       docker cp zap-${BUILD_NUMBER}:/zap/wrk/zap-report.json reports/ || true
                       docker rm -f zap-${BUILD_NUMBER}
