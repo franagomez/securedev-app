@@ -1,0 +1,35 @@
+rules:
+  - id: flask-xss-entrada-de-usuario-en-html
+    mode: taint
+    languages: [python]
+    severity: ERROR
+    message: >-
+      XSS reflejado: un dato controlado por el usuario (request.*) se devuelve dentro de
+      HTML sin escapar. Usa render_template (autoescape de Jinja2) o markupsafe.escape().
+    metadata:
+      cwe: "CWE-79: Improper Neutralization of Input During Web Page Generation (XSS)"
+      owasp: "A03:2021 - Injection"
+    pattern-sources:
+      - pattern: flask.request.args.get(...)
+      - pattern: flask.request.form.get(...)
+      - pattern: flask.request.args[...]
+      - pattern: flask.request.values.get(...)
+    pattern-sanitizers:
+      - pattern: markupsafe.escape(...)
+      - pattern: flask.escape(...)
+      - pattern: html.escape(...)
+      - pattern: flask.render_template(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-inside: |
+              @$APP.route(...)
+              def $F(...):
+                ...
+          - pattern: return $X
+  - id: flask-render-template-string-con-entrada
+    languages: [python]
+    severity: ERROR
+    message: render_template_string con datos del usuario permite XSS/SSTI.
+    metadata:
+      cwe: "CWE-1336: Server-Side Template Injection"
+    pattern: flask.render_template_string(...)
